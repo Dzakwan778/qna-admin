@@ -37,7 +37,15 @@ export function LoginView({ onSuccess }: LoginViewProps) {
       };
 
       if (!response.ok || !payload.accessToken || !payload.user) {
-        setErrorMessage(payload.error || 'Email atau password tidak valid.');
+        if (payload.error) {
+          setErrorMessage(payload.error);
+        } else if (response.status === 404 || response.status === 405) {
+          setErrorMessage('Endpoint API login tidak ditemukan di deployment server.');
+        } else if (response.status >= 500) {
+          setErrorMessage(`Terjadi kendala pada server (${response.status}).`);
+        } else {
+          setErrorMessage('Email atau password tidak valid.');
+        }
         return;
       }
 
